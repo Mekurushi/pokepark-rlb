@@ -20,8 +20,8 @@ impl ScriptListTable {
             terminator: ScriptListEntry {
                 name: Value::String(None),
                 object_id: Value::Integer(0),
+                chapter_range_condition_enabled: Value::Integer(0),
                 minimum_chapter: Value::Integer(0),
-                medium_chapter: Value::Integer(0),
                 maximum_chapter: Value::Integer(0),
                 flagname: Value::String(None),
                 flag_value_condition: Value::Integer(0),
@@ -64,8 +64,8 @@ impl ScriptListTable {
             let candidate = ScriptListEntry::read(&mut de)?;
             let is_terminator = candidate.name == Value::String(None)
                 && candidate.object_id == Value::Integer(0)
+                && candidate.chapter_range_condition_enabled == Value::Integer(0)
                 && candidate.minimum_chapter == Value::Integer(0)
-                && candidate.medium_chapter == Value::Integer(0)
                 && candidate.maximum_chapter == Value::Integer(0);
 
             if is_terminator {
@@ -124,14 +124,18 @@ impl ScriptListTable {
                 .get("object_id")
                 .cloned()
                 .ok_or_else(|| Error::Validation("missing field \"object_id\"".into()))?,
+            chapter_range_condition_enabled: row
+                .get("chapter_range_condition_enabled")
+                .cloned()
+                .ok_or_else(|| {
+                    Error::Validation(
+                        "missing field \"chapter_range_condition_enabled\"".into(),
+                    )
+                })?,
             minimum_chapter: row
                 .get("minimum_chapter")
                 .cloned()
                 .ok_or_else(|| Error::Validation("missing field \"minimum_chapter\"".into()))?,
-            medium_chapter: row
-                .get("medium_chapter")
-                .cloned()
-                .ok_or_else(|| Error::Validation("missing field \"medium_chapter\"".into()))?,
             maximum_chapter: row
                 .get("maximum_chapter")
                 .cloned()
@@ -204,8 +208,8 @@ impl ScriptListTable {
 struct ScriptListEntry {
     name: Value,
     object_id: Value,
+    chapter_range_condition_enabled: Value,
     minimum_chapter: Value,
-    medium_chapter: Value,
     maximum_chapter: Value,
     flagname: Value,
     flag_value_condition: Value,
@@ -230,8 +234,10 @@ impl ScriptListEntry {
         match field {
             "name" => Some(self.name.clone()),
             "object_id" => Some(self.object_id.clone()),
+            "chapter_range_condition_enabled" => {
+                Some(self.chapter_range_condition_enabled.clone())
+            }
             "minimum_chapter" => Some(self.minimum_chapter.clone()),
-            "medium_chapter" => Some(self.medium_chapter.clone()),
             "maximum_chapter" => Some(self.maximum_chapter.clone()),
             "flagname" => Some(self.flagname.clone()),
             "flag_value_condition" => Some(self.flag_value_condition.clone()),
@@ -252,8 +258,8 @@ impl ScriptListEntry {
         match field {
             "name" => self.name = value,
             "object_id" => self.object_id = value,
+            "chapter_range_condition_enabled" => self.chapter_range_condition_enabled = value,
             "minimum_chapter" => self.minimum_chapter = value,
-            "medium_chapter" => self.medium_chapter = value,
             "maximum_chapter" => self.maximum_chapter = value,
             "flagname" => self.flagname = value,
             "flag_value_condition" => self.flag_value_condition = value,
@@ -277,8 +283,8 @@ impl ScriptListEntry {
         Ok(Self {
             name: de.read_string_pointer()?,
             object_id: Value::Integer(de.read_u32()?),
+            chapter_range_condition_enabled: Value::Integer(de.read_u32()?),
             minimum_chapter: Value::Integer(de.read_u32()?),
-            medium_chapter: Value::Integer(de.read_u32()?),
             maximum_chapter: Value::Integer(de.read_u32()?),
             flagname: de.read_string_pointer()?,
             flag_value_condition: Value::Integer(de.read_u32()?),
@@ -298,8 +304,8 @@ impl ScriptListEntry {
     pub(crate) fn write<'a>(&'a self, ser: &mut EntrySerializer<'a>) -> Result<()> {
         ser.write_string_pointer(&self.name)?;
         ser.write_u32(self.object_id.as_integer()?);
+        ser.write_u32(self.chapter_range_condition_enabled.as_integer()?);
         ser.write_u32(self.minimum_chapter.as_integer()?);
-        ser.write_u32(self.medium_chapter.as_integer()?);
         ser.write_u32(self.maximum_chapter.as_integer()?);
         ser.write_string_pointer(&self.flagname)?;
         ser.write_u32(self.flag_value_condition.as_integer()?);
@@ -333,20 +339,20 @@ const SCRIPT_LIST_FIELDS: &[FieldDescriptor] = &[
         constraint: FieldConstraint::None,
     },
     FieldDescriptor {
-        name: "minimum_chapter",
-        description: "",
+        name: "chapter_range_condition_enabled",
+        description: "Whether the chapter range condition is enabled (0 = disabled, 1 = enabled).",
         kind: FieldKind::Integer(IntegerKind::U32),
         constraint: FieldConstraint::None,
     },
     FieldDescriptor {
-        name: "medium_chapter",
-        description: "",
+        name: "minimum_chapter",
+        description: "Minimum chapter included in the condition range.",
         kind: FieldKind::Integer(IntegerKind::U32),
         constraint: FieldConstraint::None,
     },
     FieldDescriptor {
         name: "maximum_chapter",
-        description: "",
+        description: "Maximum chapter included in the condition range.",
         kind: FieldKind::Integer(IntegerKind::U32),
         constraint: FieldConstraint::None,
     },

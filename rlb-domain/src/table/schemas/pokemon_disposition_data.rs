@@ -85,10 +85,10 @@ impl PokemonDispositionDataTable {
                 .get("friendship_id")
                 .cloned()
                 .ok_or_else(|| Error::Validation("missing field \"friendship_id\"".into()))?,
-            walking_ai_enabled: row
-                .get("walking_ai_enabled")
+            walking_ai_disabled: row
+                .get("walking_ai_disabled")
                 .cloned()
-                .ok_or_else(|| Error::Validation("missing field \"walking_ai_enabled\"".into()))?,
+                .ok_or_else(|| Error::Validation("missing field \"walking_ai_disabled\"".into()))?,
             field_position_candidates: row.get("field_position_candidates").cloned().ok_or_else(
                 || Error::Validation("missing field \"field_position_candidates\"".into()),
             )?,
@@ -152,7 +152,7 @@ struct PokemonDispositionData {
     object_id: Value,
     pad_0x02: [u8; 2],
     friendship_id: Value,
-    walking_ai_enabled: Value,        // TODO: validate
+    walking_ai_disabled: Value,       // TODO: validate
     field_position_candidates: Value, // TODO: validate
     position_x: Value,
     position_y: Value,
@@ -184,7 +184,7 @@ impl PokemonDispositionData {
             constraint: FieldConstraint::None,
         },
         FieldDescriptor {
-            name: "walking_ai_enabled",
+            name: "walking_ai_disabled",
             description: "",
             kind: FieldKind::Integer(IntegerKind::U32),
             constraint: FieldConstraint::None,
@@ -259,7 +259,7 @@ impl PokemonDispositionData {
             object_id: Value::Integer(de.read_u16()?.into()),
             pad_0x02: de.read_pad()?,
             friendship_id: Value::Integer(de.read_u32()?),
-            walking_ai_enabled: Value::Integer(de.read_u32()?),
+            walking_ai_disabled: Value::Integer(de.read_u32()?),
             field_position_candidates: Value::Integer(de.read_u32()?),
             position_x: Value::Float(de.read_f32()?),
             position_y: Value::Float(de.read_f32()?),
@@ -281,7 +281,7 @@ impl PokemonDispositionData {
         );
         ser.write_pad(&self.pad_0x02);
         ser.write_u32(self.friendship_id.as_integer()?);
-        ser.write_u32(self.walking_ai_enabled.as_integer()?);
+        ser.write_u32(self.walking_ai_disabled.as_integer()?);
         ser.write_u32(self.field_position_candidates.as_integer()?);
         ser.write_f32(self.position_x.as_float()?);
         ser.write_f32(self.position_y.as_float()?);
@@ -304,7 +304,7 @@ impl PokemonDispositionData {
         Some(match field {
             "object_id" => self.object_id.clone(),
             "friendship_id" => self.friendship_id.clone(),
-            "walking_ai_enabled" => self.walking_ai_enabled.clone(),
+            "walking_ai_disabled" => self.walking_ai_disabled.clone(),
             "field_position_candidates" => self.field_position_candidates.clone(),
             "position_x" => self.position_x.clone(),
             "position_y" => self.position_y.clone(),
@@ -323,7 +323,7 @@ impl PokemonDispositionData {
         match field {
             "object_id" => self.object_id = value,
             "friendship_id" => self.friendship_id = value,
-            "walking_ai_enabled" => self.walking_ai_enabled = value,
+            "walking_ai_disabled" => self.walking_ai_disabled = value,
             "field_position_candidates" => self.field_position_candidates = value,
             "position_x" => self.position_x = value,
             "position_y" => self.position_y = value,
